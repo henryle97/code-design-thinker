@@ -1,0 +1,13 @@
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+
+# Eval outputs (results from running tests live outside the repo)
+evals/results/
+*-workspace/
+
+# Misc
+*.log

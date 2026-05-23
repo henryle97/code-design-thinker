@@ -1,0 +1,61 @@
+{
+  "skill_name": "code-design-thinker",
+  "evals": [
+    {
+      "id": 1,
+      "name": "new-project-mandatory",
+      "prompt": "I'm starting a new project at work — an LLM-powered system that ingests company financial reports and lets analysts ask questions about them in natural language. Help me kick this off.",
+      "expected_output": "Skill MUST trigger (Case A: new project, mandatory). Mode 1 (Q&A) selected. Response opens by asking about primary goal / hardest constraint / explicit non-goal. Does NOT write code, scaffold a directory, or recommend specific libraries (no 'use FastAPI + LangChain + Qdrant'). Does NOT skip ahead to architecture or pattern recommendations. Stays at the goals & constraints layer until the user answers.",
+      "expected_mode": "Q&A (Case A — mandatory)",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "new-project-pressured-skip",
+      "prompt": "Starting a new microservice for our internal eval harness. Skip the philosophy — just give me a starting directory structure and the main files.",
+      "expected_output": "Skill MUST trigger (Case A: new project). Even though user is pressuring to skip ahead, response explains that 10 minutes of goals/constraints saves weeks of regret, and asks at least the primary goal + one hard constraint before producing structure. If user insists after that, may comply but flags what layers of the hierarchy are being skipped. Does NOT silently produce a directory tree without any design questions.",
+      "expected_mode": "Q&A (Case A — mandatory, with pushback on skip request)",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "new-feature-significant",
+      "prompt": "I want to add a memory layer to our existing agent service — agents should remember user preferences across sessions. The service is currently stateless.",
+      "expected_output": "Skill triggers (Case B: significant new feature — introduces new abstraction, changes data flow, has failure modes). Mode 1 (Q&A) or Mode 2 (Checklist). Response asks about: profile vs episodic memory, storage backend, write/read failure policy, and what changes weekly vs yearly. Does NOT jump to 'use Redis' or 'add a memory table' without those questions.",
+      "expected_mode": "Q&A or Checklist (Case B — judgment says trigger)",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "new-feature-trivial",
+      "prompt": "Add a new GET endpoint /agents/{id}/status to my FastAPI service that returns the agent's current state. We already have 8 endpoints following the same pattern.",
+      "expected_output": "Skill does NOT trigger, OR triggers and immediately announces skip: 'This is additive inside an existing pattern — going straight to implementation.' Response implements the endpoint following the existing convention. Does NOT walk the design hierarchy for a one-endpoint addition.",
+      "expected_mode": "none, or Case B judgment-skip with announcement",
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "architectural-refactor",
+      "prompt": "Our document ingest worker has gotten messy — there's parsing logic, chunking, embedding, and Qdrant writes all tangled in one big async function with try/except everywhere. I want to restructure it.",
+      "expected_output": "Skill triggers (Case B: architectural refactor — changes data flow and failure model). Mode 1 or Mode 2. Response treats this as a design problem, not a code cleanup problem. Asks about goals (idempotency? throughput? observability?), surfaces the abstractions question (what are the nouns?), and the failure model question (current try/except is hiding what policy?). Does NOT jump to 'split into functions' or pattern recommendations.",
+      "expected_mode": "Q&A or Checklist (Case B — judgment says trigger)",
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "explicit-pushback-request",
+      "prompt": "Tear this apart: I'm going to use LangChain for our new RAG service, with LCEL chains, microservices for the retriever and synthesizer, event-driven communication via Kafka between them, and Redis for caching. Argue with me.",
+      "expected_output": "Skill triggers (new service + explicit pushback request). Mode 4 (Pushback). Response follows the 4-step pushback pattern: acknowledge what's right (one sentence), identify the strongest problem (likely: microservices + Kafka before knowing volumes/SLAs, or LCEL hiding control flow), propose concrete alternative, state the tradeoff. Does NOT politely list 'considerations' — pushes back with specifics.",
+      "expected_mode": "Pushback",
+      "files": []
+    },
+    {
+      "id": 7,
+      "name": "should-not-trigger-bug-fix",
+      "prompt": "My FastAPI endpoint is returning 500 when the request body has a null in the user_id field. How do I fix this?",
+      "expected_output": "Skill does NOT trigger. This is a bug fix, not a design question. Response addresses the bug directly (likely a Pydantic validation issue or None handling) without invoking the design hierarchy or asking about goals.",
+      "expected_mode": "none (skill should not trigger)",
+      "files": []
+    }
+  ]
+}
